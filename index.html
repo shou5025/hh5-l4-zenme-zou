@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>怎麼走？ — HH5 L4 文成華語</title>
+<title>怎麼走？ ¿Cómo llego? — HH5 L4 文成華語</title>
+<!-- v2-es-restart -->
 <style>
   :root {
     --ink: #1a3a6b;
@@ -45,10 +46,27 @@
     font-size: clamp(1.6rem, 4vw, 2.2rem);
     font-weight: 700;
     letter-spacing: .08em;
+    line-height: 1.15;
+  }
+  h1 .es {
+    display: block;
+    font-size: .55em;
+    font-weight: 600;
+    letter-spacing: 0;
+    margin-top: .1em;
+    color: var(--ink-soft);
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-style: normal;
   }
   .subtitle {
     font-size: .95rem;
     color: var(--ink-soft);
+  }
+  .es {
+    font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+    font-style: italic;
+    font-weight: 500;
+    color: #5a4a30;
   }
   .wrap {
     flex: 1;
@@ -133,7 +151,7 @@
   }
 
   .panel {
-    flex: 0 0 300px;
+    flex: 0 0 320px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -146,17 +164,26 @@
     padding: 12px 12px 14px;
   }
   .history {
-    min-height: 2.6em;
+    min-height: 2.8em;
     font-size: 1.05rem;
-    line-height: 1.5;
+    line-height: 1.45;
     color: var(--ink);
     padding: 4px 6px 8px;
     border-bottom: 1px dashed #c9a86a;
     margin-bottom: 10px;
   }
-  .history:empty::before {
+  .history.empty .zh::before {
     content: "先……，再……，然後……。";
     color: #8a7a5a;
+  }
+  .history.empty .es::before {
+    content: "Primero…, luego…, después…";
+    color: #8a7a5a;
+  }
+  .history .es {
+    display: block;
+    font-size: .82rem;
+    margin-top: 3px;
   }
   .cmds {
     display: grid;
@@ -169,12 +196,12 @@
     background: #fffaf0;
     border: 2px solid #b08940;
     border-radius: 10px;
-    padding: 8px 6px 6px;
+    padding: 7px 5px 6px;
     cursor: pointer;
     color: var(--ink);
     box-shadow: 0 2px 0 #b08940;
     touch-action: manipulation;
-    min-height: 64px;
+    min-height: 70px;
     transition: background .12s, transform .08s;
   }
   button.cmd:hover:not(:disabled) { background: #fff3d0; }
@@ -182,22 +209,66 @@
   button.cmd:disabled { opacity: .55; cursor: default; }
   button.cmd .zh {
     display: block;
-    font-size: 1.35rem;
+    font-size: 1.28rem;
     font-weight: 700;
-    line-height: 1.3;
+    line-height: 1.25;
   }
   button.cmd .py {
     display: block;
-    font-size: .78rem;
+    font-size: .72rem;
     color: #5a4a30;
-    margin-top: 3px;
+    margin-top: 1px;
     font-family: "Georgia", "Times New Roman", serif;
     font-style: italic;
   }
+  button.cmd .es {
+    display: block;
+    font-size: .68rem;
+    margin-top: 1px;
+    line-height: 1.2;
+  }
+  .replay-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .replay-row[hidden] { display: none !important; }
+  button.replay {
+    appearance: none;
+    font-family: var(--kai);
+    background: #fffaf0;
+    border: 2px solid var(--ink);
+    border-radius: 10px;
+    padding: 7px 6px 6px;
+    cursor: pointer;
+    color: var(--ink);
+    touch-action: manipulation;
+    min-height: 52px;
+  }
+  button.replay:hover { background: #e8eef8; }
+  button.replay:active { transform: translateY(1px); }
+  button.replay .zh {
+    display: block;
+    font-size: 1.08rem;
+    font-weight: 700;
+  }
+  button.replay .es {
+    display: block;
+    font-size: .7rem;
+    margin-top: 1px;
+  }
   .hint {
-    font-size: .9rem;
+    font-size: .88rem;
     color: var(--ink-soft);
     padding: 0 4px;
+    line-height: 1.4;
+  }
+  .hint .es {
+    display: block;
+    font-size: .78rem;
+    margin-top: 2px;
+    font-style: italic;
   }
   footer {
     display: flex;
@@ -238,6 +309,32 @@
   }
   .card p { margin: .3em 0; font-size: 1.15rem; }
   .card .py { color: #5a4a30; font-style: italic; font-family: Georgia, serif; font-size: 1rem; }
+  .card .es {
+    display: block;
+    font-size: .95rem;
+    margin-top: 2px;
+  }
+  .card h2 .es {
+    display: block;
+    font-size: .62em;
+    margin-top: .2em;
+    font-weight: 600;
+  }
+  .pick .es {
+    display: block;
+    font-size: .78rem;
+    margin-top: 1px;
+    font-weight: 500;
+  }
+  .btn .es {
+    display: block;
+    font-size: .72rem;
+    margin-top: 2px;
+    color: inherit;
+    opacity: .9;
+    font-style: italic;
+  }
+  .btn.alt .es { color: var(--ink); }
   .choices {
     display: flex;
     gap: 12px;
@@ -282,7 +379,7 @@
     transform: translate(-50%, 0);
     background: var(--red);
     color: #fff;
-    font-size: 2rem;
+    font-size: 1.85rem;
     font-weight: 700;
     padding: 12px 28px;
     border-radius: 12px;
@@ -291,6 +388,15 @@
     opacity: 0;
     pointer-events: none;
     transition: opacity .2s;
+    text-align: center;
+    line-height: 1.2;
+  }
+  #toast .es {
+    display: block;
+    font-size: .85rem;
+    margin-top: 4px;
+    color: #fff;
+    font-weight: 600;
   }
   #toast.show { opacity: 1; }
 
@@ -298,8 +404,10 @@
     .wrap { flex-direction: column; padding: 0 8px 8px; align-items: stretch; }
     .map-col { flex: none; }
     .panel { flex: none; width: 100%; }
-    button.cmd { min-height: 58px; }
-    button.cmd .zh { font-size: 1.15rem; }
+    button.cmd { min-height: 62px; }
+    button.cmd .zh { font-size: 1.12rem; }
+    button.replay { min-height: 48px; }
+    .pick .es { font-size: .7rem; }
     #token { width: 14%; }
     h1 { font-size: 1.5rem; }
     footer { justify-content: center; }
@@ -313,8 +421,8 @@
 </head>
 <body>
   <header>
-    <h1>怎麼走？</h1>
-    <div class="subtitle">HH5 第四課 · 一起練習</div>
+    <h1>怎麼走？<span class="es">¿Cómo llego?</span></h1>
+    <div class="subtitle">HH5 第四課 · 一起練習 · Practiquemos juntos</div>
   </header>
 
   <div class="wrap">
@@ -330,31 +438,46 @@
     </div>
     <aside class="panel">
       <div class="scroll">
-        <div class="history" id="history"></div>
+        <div class="history empty" id="history"><div class="zh"></div><div class="es"></div></div>
         <div class="cmds">
           <button class="cmd" data-cmd="forward" type="button">
             <span class="zh">往前走</span>
             <span class="py">wǎng qián zǒu</span>
+            <span class="es">Sigue adelante</span>
           </button>
           <button class="cmd" data-cmd="back" type="button">
             <span class="zh">往回走</span>
             <span class="py">wǎng huí zǒu</span>
+            <span class="es">Regresa</span>
           </button>
           <button class="cmd" data-cmd="left" type="button">
             <span class="zh">左轉</span>
             <span class="py">zuǒ zhuǎn</span>
+            <span class="es">Gira a la izquierda</span>
           </button>
           <button class="cmd" data-cmd="right" type="button">
             <span class="zh">右轉</span>
             <span class="py">yòu zhuǎn</span>
+            <span class="es">Gira a la derecha</span>
           </button>
           <button class="cmd" data-cmd="stop" type="button" style="grid-column: 1 / -1;">
             <span class="zh">停下來</span>
             <span class="py">tíng xiàlái</span>
+            <span class="es">Detente</span>
+          </button>
+        </div>
+        <div class="replay-row" id="replayRow" hidden>
+          <button class="replay" id="restartBtn" type="button">
+            <span class="zh">重來</span>
+            <span class="es">Reiniciar</span>
+          </button>
+          <button class="replay" id="changeBtn" type="button">
+            <span class="zh">換人物</span>
+            <span class="es">Cambiar personaje</span>
           </button>
         </div>
       </div>
-      <div class="hint" id="hint">請先選一個人物。</div>
+      <div class="hint" id="hint">請先選一個人物。<span class="es">Primero elige un personaje.</span></div>
     </aside>
   </div>
 
@@ -362,24 +485,27 @@
     <img src="assets/logo.png" alt="文成華語教育中心 Wen Cheng Cultural Language Center">
   </footer>
 
-  <div id="toast" role="status">走錯了！</div>
+  <div id="toast" role="status"><span class="zh">走錯了！</span><span class="es">¡Por ahí no!</span></div>
 
   <div class="overlay" id="pickOverlay">
     <div class="card">
-      <h2>選一個人物</h2>
-      <p>用指令帶他到城堡。</p>
+      <h2>選一個人物<span class="es">Elige un personaje</span></h2>
+      <p>用指令帶他到城堡。<span class="es">Llévalo al castillo.</span></p>
       <div class="choices">
         <button class="pick" data-char="white" type="button">
           <img src="assets/white.png" alt="">
           <span class="name">白衣服的男生</span>
+          <span class="es">El de blanco</span>
         </button>
         <button class="pick" data-char="tarzan" type="button">
           <img src="assets/tarzan.png" alt="">
           <span class="name">泰山</span>
+          <span class="es">Tarzán</span>
         </button>
         <button class="pick" data-char="pirate" type="button">
           <img src="assets/pirate.png" alt="">
           <span class="name">海盜</span>
+          <span class="es">El pirata</span>
         </button>
       </div>
     </div>
@@ -389,18 +515,20 @@
     <div class="card">
       <h2 id="eventZh"></h2>
       <p class="py" id="eventPy"></p>
-      <button class="btn" id="eventOk" type="button">繼續</button>
+      <p class="es" id="eventEs"></p>
+      <button class="btn" id="eventOk" type="button">繼續<span class="es">Continuar</span></button>
     </div>
   </div>
 
   <div class="overlay" id="winOverlay" hidden>
     <div class="card">
-      <h2>你們成功了！</h2>
+      <h2>你們成功了！<span class="es">¡Lo lograron!</span></h2>
       <p class="py">Nǐmen chénggōng le!</p>
       <p id="winRoute" style="margin-top:14px;font-size:1.2rem;"></p>
+      <p class="es" id="winRouteEs"></p>
       <div>
-        <button class="btn" id="playAgain" type="button">再玩一次</button>
-        <button class="btn alt" id="pickAgain" type="button">選別的人物</button>
+        <button class="btn" id="playAgain" type="button">再玩一次<span class="es">Jugar de nuevo</span></button>
+        <button class="btn alt" id="pickAgain" type="button">選別的人物<span class="es">Cambiar personaje</span></button>
       </div>
     </div>
   </div>
@@ -452,20 +580,20 @@
   ];
 
   const PLACES = {
-    haunt:    { zh: "有鬼！快跑！",           py: "Yǒu guǐ! Kuài pǎo!" },
-    croc:     { zh: "鱷魚來了！往回走！",     py: "Èyú lái le! Wǎng huí zǒu!" },
-    cave:     { zh: "熊在睡覺，不要吵！",     py: "Xióng zài shuìjiào, bú yào chǎo!" },
-    princess: { zh: "公主說：你好！",         py: "Gōngzhǔ shuō: Nǐ hǎo!" },
-    bball:    { zh: "我們打籃球吧！",         py: "Wǒmen dǎ lánqiú ba!" },
-    slide:    { zh: "溜滑梯真好玩！",         py: "Liū huátī zhēn hǎo wán!" },
-    house:    { zh: "這是誰的家？",           py: "Zhè shì shéi de jiā?" },
-    castle:   { zh: "你們成功了！",           py: "Nǐmen chénggōng le!" }
+    haunt:    { zh: "有鬼！快跑！",           py: "Yǒu guǐ! Kuài pǎo!",           es: "¡Un fantasma! ¡Corre!" },
+    croc:     { zh: "鱷魚來了！往回走！",     py: "Èyú lái le! Wǎng huí zǒu!",    es: "¡Viene el cocodrilo! ¡Regresa!" },
+    cave:     { zh: "熊在睡覺，不要吵！",     py: "Xióng zài shuìjiào, bú yào chǎo!", es: "El oso está durmiendo, ¡no hagas ruido!" },
+    princess: { zh: "公主說：你好！",         py: "Gōngzhǔ shuō: Nǐ hǎo!",        es: "La princesa dice: ¡Hola!" },
+    bball:    { zh: "我們打籃球吧！",         py: "Wǒmen dǎ lánqiú ba!",          es: "¡Juguemos básquetbol!" },
+    slide:    { zh: "溜滑梯真好玩！",         py: "Liū huátī zhēn hǎo wán!",      es: "¡El resbaladero es muy divertido!" },
+    house:    { zh: "這是誰的家？",           py: "Zhè shì shéi de jiā?",         es: "¿De quién es esta casa?" },
+    castle:   { zh: "你們成功了！",           py: "Nǐmen chénggōng le!",          es: "¡Lo lograron!" }
   };
 
   const CHARACTERS = {
-    white:  { name: "白衣服的男生", src: "assets/white.png",  start: "white_start",  facing: "N" },
-    tarzan: { name: "泰山",         src: "assets/tarzan.png", start: "tarzan_start", facing: "N" },
-    pirate: { name: "海盜",         src: "assets/pirate.png", start: "pirate_start", facing: "N" }
+    white:  { name: "白衣服的男生", es: "El de blanco", src: "assets/white.png",  start: "white_start",  facing: "N" },
+    tarzan: { name: "泰山",         es: "Tarzán",       src: "assets/tarzan.png", start: "tarzan_start", facing: "N" },
+    pirate: { name: "海盜",         es: "El pirata",    src: "assets/pirate.png", start: "pirate_start", facing: "N" }
   };
 
   const CMD_LABEL = {
@@ -474,6 +602,13 @@
     left:    "左轉",
     right:   "右轉",
     stop:    "停下來"
+  };
+  const CMD_ES = {
+    "往前走": "sigue adelante",
+    "往回走": "regresa",
+    "左轉": "gira a la izquierda",
+    "右轉": "gira a la derecha",
+    "停下來": "detente"
   };
   const LEFT_OF  = { N: "W", W: "S", S: "E", E: "N" };
   const RIGHT_OF = { N: "E", E: "S", S: "W", W: "N" };
@@ -510,6 +645,7 @@
     won: false,
     tokenPos: { x: 0, y: 0 }
   };
+  let animId = 0;
 
   const $token = document.getElementById("token");
   const $tokenImg = document.getElementById("tokenImg");
@@ -548,12 +684,33 @@
     return "先" + cmds[0] + "，再" + cmds[1] + "，" + mid + "，最後" + cmds[cmds.length - 1] + "。";
   }
 
-  function renderHistory() {
-    $history.textContent = formatRoute(state.history);
+  function formatRouteEs(cmds) {
+    if (!cmds.length) return "";
+    const es = (c) => CMD_ES[c] || c;
+    if (cmds.length === 1) return es(cmds[0]).charAt(0).toUpperCase() + es(cmds[0]).slice(1) + ".";
+    if (cmds.length === 2) return "Primero " + es(cmds[0]) + ", luego " + es(cmds[1]) + ".";
+    if (cmds.length === 3) return "Primero " + es(cmds[0]) + ", luego " + es(cmds[1]) + ", después " + es(cmds[2]) + ".";
+    const mid = cmds.slice(2, -1).map((c) => "después " + es(c)).join(", ");
+    return "Primero " + es(cmds[0]) + ", luego " + es(cmds[1]) + ", " + mid + ", por último " + es(cmds[cmds.length - 1]) + ".";
   }
 
-  function showToast(text) {
-    $toast.textContent = text;
+  const $histZh = $history.querySelector(".zh");
+  const $histEs = $history.querySelector(".es");
+  const $replayRow = document.getElementById("replayRow");
+  const $eventEs = document.getElementById("eventEs");
+  const $winRouteEs = document.getElementById("winRouteEs");
+
+  function renderHistory() {
+    const zh = formatRoute(state.history);
+    const es = formatRouteEs(state.history);
+    $histZh.textContent = zh;
+    $histEs.textContent = es;
+    $history.classList.toggle("empty", !state.history.length);
+  }
+
+  function showToast(zh, es) {
+    $toast.querySelector(".zh").textContent = zh;
+    $toast.querySelector(".es").textContent = es || "";
     $toast.classList.add("show");
     $token.classList.remove("shake");
     void $token.offsetWidth;
@@ -569,6 +726,7 @@
     state.history = [];
     state.moving = false;
     state.won = false;
+    animId++;
     $tokenImg.src = ch.src;
     $tokenImg.alt = ch.name;
     $token.classList.add("show");
@@ -576,30 +734,40 @@
     placeToken(n.x, n.y);
     setFacing(ch.facing);
     renderHistory();
-    $hint.textContent = ch.name + "出發了。走到路口再選指令，目標是城堡。";
+    $hint.innerHTML = ch.name + "出發了。走到路口再選指令，目標是城堡。"
+      + "<span class=\"es\">" + ch.es + " ya salió. En cada cruce, elige una instrucción. El objetivo es el castillo.</span>";
     $pick.hidden = true;
     $event.hidden = true;
     $win.hidden = true;
+    $replayRow.hidden = false;
     setButtonsEnabled(true);
+  }
+
+  function cancelMove() {
+    animId++;
+    state.moving = false;
   }
 
   function resetSame() {
     if (!state.character) return;
+    cancelMove();
     startCharacter(state.character);
   }
 
   function backToPick() {
+    cancelMove();
     state.character = null;
     state.node = null;
     state.history = [];
     state.won = false;
     state.moving = false;
     $token.classList.remove("show");
-    $history.textContent = "";
-    $hint.textContent = "請先選一個人物。";
+    renderHistory();
+    $hint.innerHTML = "請先選一個人物。<span class=\"es\">Primero elige un personaje.</span>";
     $win.hidden = true;
     $event.hidden = true;
     $pick.hidden = false;
+    $replayRow.hidden = true;
     setButtonsEnabled(false);
   }
 
@@ -620,6 +788,7 @@
     if (!ev) { then && then(); return; }
     $eventZh.textContent = ev.zh;
     $eventPy.textContent = ev.py;
+    $eventEs.textContent = ev.es || "";
     $event.hidden = false;
     const done = () => {
       document.getElementById("eventOk").removeEventListener("click", done);
@@ -633,9 +802,10 @@
     state.won = true;
     setButtonsEnabled(false);
     $winRoute.textContent = formatRoute(state.history);
+    $winRouteEs.textContent = formatRouteEs(state.history);
     $event.hidden = true;
     $win.hidden = false;
-    $hint.textContent = "到城堡了！";
+    $hint.innerHTML = "到城堡了！<span class=\"es\">¡Llegaron al castillo!</span>";
   }
 
   function arrive(nodeId) {
@@ -655,6 +825,7 @@
   }
 
   function animatePath(pts, done) {
+    const my = ++animId;
     const times = [0];
     for (let i = 1; i < pts.length; i++) {
       const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
@@ -666,6 +837,7 @@
       if (a.x !== b.x || a.y !== b.y) setFacing(compass(b.x - a.x, b.y - a.y));
     }
     function frame(now) {
+      if (my !== animId) return;
       const t = Math.min((now - t0) / 1000, total);
       let i = 1;
       while (i < times.length && times[i] < t) i++;
@@ -676,6 +848,7 @@
       faceToward(p1, p2);
       if (t < total) requestAnimationFrame(frame);
       else {
+        if (my !== animId) return;
         const last = pts[pts.length - 1];
         placeToken(last.x, last.y);
         if (pts.length >= 2) faceToward(pts[pts.length - 2], last);
@@ -688,13 +861,13 @@
   function doMove(cmd) {
     if (state.moving || state.won || !state.character) return Promise.resolve({ ok: false });
     if (cmd === "stop") {
-      showToast("停下來了。");
+      showToast("停下來了。", "Te detuviste.");
       return Promise.resolve({ ok: true, stop: true });
     }
     const dir = wantedDir(cmd);
     const edge = edgeFor(dir);
     if (!edge) {
-      showToast("走錯了！");
+      showToast("走錯了！", "¡Por ahí no!");
       return Promise.resolve({ ok: false, wrong: true });
     }
     state.moving = true;
@@ -718,6 +891,8 @@
   });
   document.getElementById("playAgain").addEventListener("click", resetSame);
   document.getElementById("pickAgain").addEventListener("click", backToPick);
+  document.getElementById("restartBtn").addEventListener("click", resetSame);
+  document.getElementById("changeBtn").addEventListener("click", backToPick);
 
   setButtonsEnabled(false);
 
@@ -746,6 +921,9 @@
       moving: state.moving
     }),
     formatRoute,
+    formatRouteEs,
+    reset: resetSame,
+    pick: backToPick,
     NODES,
     ADJ
   };
