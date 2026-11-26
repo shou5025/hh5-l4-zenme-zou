@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>怎麼走？ — HH5 L4 文成華語</title>
+<style>
+  :root {
+    --ink: #1a3a6b;
+    --ink-soft: #2c4a73;
+    --parchment: #f7ecd4;
+    --parchment-dark: #e8d5ab;
+    --panel: #f3e4c4;
+    --red: #c41010;
+    --green: #2a7a3a;
+    --shadow: 0 4px 16px rgba(60, 40, 10, .18);
+    --kai: "DFKai-SB", "BiauKai", "Kaiti TC", "STKaiti", "AR PL UKai TW",
+           "AR PL UKai HK", "AR PL UKai CN", "LXGW WenKai TC", "KaiTi",
+           "楷体", "標楷體", serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: #e9d8b0;
+    color: var(--ink);
+    font-family: var(--kai);
+    min-height: 100%;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100dvh;
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 18px 6px;
+    flex-wrap: wrap;
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(1.6rem, 4vw, 2.2rem);
+    font-weight: 700;
+    letter-spacing: .08em;
+  }
+  .subtitle {
+    font-size: .95rem;
+    color: var(--ink-soft);
+  }
+  .wrap {
+    flex: 1;
+    display: flex;
+    gap: 16px;
+    padding: 0 16px 8px;
+    max-width: 1280px;
+    width: 100%;
+    margin: 0 auto;
+    align-items: stretch;
+  }
+  .map-col { flex: 1 1 0; min-width: 0; }
+  .map-stage {
+    position: relative;
+    width: 100%;
+    line-height: 0;
+    background: #c9b48a;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+  .map-stage img.map {
+    width: 100%;
+    height: auto;
+    display: block;
+    user-select: none;
+    -webkit-user-drag: none;
+    pointer-events: none;
+  }
+  #token {
+    position: absolute;
+    left: 0; top: 0;
+    width: 9.5%;
+    transform: translate(-50%, -88%);
+    pointer-events: none;
+    z-index: 3;
+    display: none;
+    filter: drop-shadow(0 3px 3px rgba(0,0,0,.35));
+    transition: filter .15s;
+  }
+  #token.show { display: block; }
+  #token.shake { animation: shake .35s; }
+  #token img { width: 100%; height: auto; display: block; }
+  #facing {
+    position: absolute;
+    width: 0; height: 0;
+    border: 9px solid transparent;
+    left: 50%;
+    margin-left: -9px;
+    filter: drop-shadow(0 1px 1px rgba(0,0,0,.4));
+  }
+  #token.face-N #facing { bottom: 86%; border-bottom: 14px solid #c41010; border-top: 0; }
+  #token.face-S #facing { top: 92%; border-top: 14px solid #c41010; border-bottom: 0; }
+  #token.face-E #facing { left: auto; right: -10px; top: 42%; margin: 0; border-left: 14px solid #c41010; border-right: 0; }
+  #token.face-W #facing { left: -10px; top: 42%; margin: 0; border-right: 14px solid #c41010; border-left: 0; }
+  @keyframes shake {
+    0%,100% { translate: 0 0; }
+    25% { translate: -6px 0; }
+    75% { translate: 6px 0; }
+  }
+  .debug-dot {
+    position: absolute;
+    width: 10px; height: 10px;
+    margin: -5px 0 0 -5px;
+    border-radius: 50%;
+    background: #c41010;
+    border: 2px solid #fff;
+    z-index: 2;
+    pointer-events: none;
+    transform: translate(0,0);
+  }
+  .debug-dot label {
+    position: absolute;
+    left: 12px; top: -8px;
+    font-size: 10px;
+    background: #fff8;
+    color: #000;
+    padding: 0 3px;
+    line-height: 1.2;
+    font-family: sans-serif;
+    white-space: nowrap;
+  }
+
+  .panel {
+    flex: 0 0 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .scroll {
+    background: linear-gradient(#f6e7c6, #efe0b8);
+    border: 2px solid #c9a86a;
+    border-radius: 10px;
+    box-shadow: var(--shadow);
+    padding: 12px 12px 14px;
+  }
+  .history {
+    min-height: 2.6em;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    color: var(--ink);
+    padding: 4px 6px 8px;
+    border-bottom: 1px dashed #c9a86a;
+    margin-bottom: 10px;
+  }
+  .history:empty::before {
+    content: "先……，再……，然後……。";
+    color: #8a7a5a;
+  }
+  .cmds {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  button.cmd {
+    appearance: none;
+    font-family: var(--kai);
+    background: #fffaf0;
+    border: 2px solid #b08940;
+    border-radius: 10px;
+    padding: 8px 6px 6px;
+    cursor: pointer;
+    color: var(--ink);
+    box-shadow: 0 2px 0 #b08940;
+    touch-action: manipulation;
+    min-height: 64px;
+    transition: background .12s, transform .08s;
+  }
+  button.cmd:hover:not(:disabled) { background: #fff3d0; }
+  button.cmd:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+  button.cmd:disabled { opacity: .55; cursor: default; }
+  button.cmd .zh {
+    display: block;
+    font-size: 1.35rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  button.cmd .py {
+    display: block;
+    font-size: .78rem;
+    color: #5a4a30;
+    margin-top: 3px;
+    font-family: "Georgia", "Times New Roman", serif;
+    font-style: italic;
+  }
+  .hint {
+    font-size: .9rem;
+    color: var(--ink-soft);
+    padding: 0 4px;
+  }
+  footer {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 4px 18px 10px;
+    font-size: .8rem;
+    color: #4a5a3a;
+  }
+  footer img { height: 36px; width: auto; }
+
+  /* overlays */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(40, 25, 5, .45);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 20;
+    padding: 16px;
+  }
+  .overlay[hidden] { display: none !important; }
+  .card {
+    background: var(--parchment);
+    border: 3px solid #b08940;
+    border-radius: 16px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.3);
+    padding: 22px 22px 18px;
+    max-width: 520px;
+    width: min(520px, 100%);
+    text-align: center;
+  }
+  .card h2 {
+    margin: 0 0 8px;
+    font-size: 1.6rem;
+  }
+  .card p { margin: .3em 0; font-size: 1.15rem; }
+  .card .py { color: #5a4a30; font-style: italic; font-family: Georgia, serif; font-size: 1rem; }
+  .choices {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-top: 14px;
+  }
+  .pick {
+    width: 140px;
+    background: #fffaf0;
+    border: 2px solid #b08940;
+    border-radius: 12px;
+    padding: 8px 8px 10px;
+    cursor: pointer;
+    font-family: var(--kai);
+    color: var(--ink);
+    touch-action: manipulation;
+  }
+  .pick:hover { background: #fff3d0; }
+  .pick img { width: 100%; height: auto; display: block; }
+  .pick .name { display: block; margin-top: 6px; font-size: 1.05rem; font-weight: 700; line-height: 1.25; }
+  .btn {
+    appearance: none;
+    font-family: var(--kai);
+    font-size: 1.15rem;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 10px 22px;
+    cursor: pointer;
+    touch-action: manipulation;
+    margin: 6px;
+  }
+  .btn.alt { background: #fffaf0; color: var(--ink); border: 2px solid var(--ink); }
+  .btn:hover { filter: brightness(1.08); }
+
+  #toast {
+    position: fixed;
+    top: 20%;
+    left: 50%;
+    transform: translate(-50%, 0);
+    background: var(--red);
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    padding: 12px 28px;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    z-index: 30;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+  }
+  #toast.show { opacity: 1; }
+
+  @media (max-width: 800px) {
+    .wrap { flex-direction: column; padding: 0 8px 8px; align-items: stretch; }
+    .map-col { flex: none; }
+    .panel { flex: none; width: 100%; }
+    button.cmd { min-height: 58px; }
+    button.cmd .zh { font-size: 1.15rem; }
+    #token { width: 14%; }
+    h1 { font-size: 1.5rem; }
+    footer { justify-content: center; }
+    .overlay { align-items: flex-start; overflow-y: auto; }
+    .card { margin: 12px auto; padding: 16px 12px 14px; }
+    .pick { width: 30%; min-width: 96px; padding: 6px; }
+    .pick .name { font-size: .78rem; white-space: nowrap; }
+    .choices { gap: 8px; }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <h1>怎麼走？</h1>
+    <div class="subtitle">HH5 第四課 · 一起練習</div>
+  </header>
+
+  <div class="wrap">
+    <div class="map-col">
+      <div class="map-stage" id="stage">
+        <img class="map" id="mapImg" src="assets/map.jpg" width="1138" height="822" alt="怎麼走？地圖">
+        <div id="token">
+          <div id="facing"></div>
+          <img id="tokenImg" alt="">
+        </div>
+        <div id="debugLayer"></div>
+      </div>
+    </div>
+    <aside class="panel">
+      <div class="scroll">
+        <div class="history" id="history"></div>
+        <div class="cmds">
+          <button class="cmd" data-cmd="forward" type="button">
+            <span class="zh">往前走</span>
+            <span class="py">wǎng qián zǒu</span>
+          </button>
+          <button class="cmd" data-cmd="back" type="button">
+            <span class="zh">往回走</span>
+            <span class="py">wǎng huí zǒu</span>
+          </button>
+          <button class="cmd" data-cmd="left" type="button">
+            <span class="zh">左轉</span>
+            <span class="py">zuǒ zhuǎn</span>
+          </button>
+          <button class="cmd" data-cmd="right" type="button">
+            <span class="zh">右轉</span>
+            <span class="py">yòu zhuǎn</span>
+          </button>
+          <button class="cmd" data-cmd="stop" type="button" style="grid-column: 1 / -1;">
+            <span class="zh">停下來</span>
+            <span class="py">tíng xiàlái</span>
+          </button>
+        </div>
+      </div>
+      <div class="hint" id="hint">請先選一個人物。</div>
+    </aside>
+  </div>
+
+  <footer>
+    <img src="assets/logo.png" alt="文成華語教育中心 Wen Cheng Cultural Language Center">
+  </footer>
+
+  <div id="toast" role="status">走錯了！</div>
+
+  <div class="overlay" id="pickOverlay">
+    <div class="card">
+      <h2>選一個人物</h2>
+      <p>用指令帶他到城堡。</p>
+      <div class="choices">
+        <button class="pick" data-char="white" type="button">
+          <img src="assets/white.png" alt="">
+          <span class="name">白衣服的男生</span>
+        </button>
+        <button class="pick" data-char="tarzan" type="button">
+          <img src="assets/tarzan.png" alt="">
+          <span class="name">泰山</span>
+        </button>
+        <button class="pick" data-char="pirate" type="button">
+          <img src="assets/pirate.png" alt="">
+          <span class="name">海盜</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div class="overlay" id="eventOverlay" hidden>
+    <div class="card">
+      <h2 id="eventZh"></h2>
+      <p class="py" id="eventPy"></p>
+      <button class="btn" id="eventOk" type="button">繼續</button>
+    </div>
+  </div>
+
+  <div class="overlay" id="winOverlay" hidden>
+    <div class="card">
+      <h2>你們成功了！</h2>
+      <p class="py">Nǐmen chénggōng le!</p>
+      <p id="winRoute" style="margin-top:14px;font-size:1.2rem;"></p>
+      <div>
+        <button class="btn" id="playAgain" type="button">再玩一次</button>
+        <button class="btn alt" id="pickAgain" type="button">選別的人物</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const MAP_W = 1138, MAP_H = 822;
+  const SPEED = 280; // px per second, in map pixels
+
+  const NODES = {
+    pirate_start: { x: 298, y: 595 },
+    p_t:          { x: 298, y: 448 },
+    haunt_j:      { x: 200, y: 448 },
+    haunt:        { x: 188, y: 500, place: "haunt" },
+    croc:         { x: 200, y: 378, place: "croc" },
+    bball_j:      { x: 370, y: 448 },
+    bball:        { x: 500, y: 252, place: "bball" },
+    princess:     { x: 450, y: 448, place: "princess" },
+    tarzan_start: { x: 630, y: 595 },
+    t_t:          { x: 632, y: 450 },
+    cave_j:       { x: 732, y: 450 },
+    cave:         { x: 732, y: 398, place: "cave" },
+    white_start:  { x: 808, y: 595 },
+    w_t:          { x: 808, y: 455 },
+    w_bend:       { x: 882, y: 438, place: "house" },
+    castle:       { x: 868, y: 222, place: "castle" },
+    top_mid:      { x: 720, y: 218 },
+    top_bball:    { x: 605, y: 218, place: "bball" }
+  };
+
+  const EDGE_LIST = [
+    ["pirate_start", "p_t", [[298, 518]]],
+    ["p_t", "haunt_j"],
+    ["haunt_j", "haunt", [[200, 470], [195, 485]]],
+    ["haunt_j", "croc"],
+    ["p_t", "bball_j"],
+    ["bball_j", "bball", [[370, 258]]],
+    ["bball_j", "princess"],
+    ["princess", "t_t"],
+    ["tarzan_start", "t_t", [[630, 528]]],
+    ["t_t", "cave_j"],
+    ["cave_j", "cave"],
+    ["cave_j", "w_t"],
+    ["white_start", "w_t"],
+    ["w_t", "w_bend", [[830, 460], [860, 453]]],
+    ["w_bend", "castle", [[897, 405], [900, 365], [899, 325], [899, 290], [890, 260], [875, 240]]],
+    ["castle", "top_mid", [[840, 228], [800, 218]]],
+    ["top_mid", "top_bball"]
+  ];
+
+  const PLACES = {
+    haunt:    { zh: "有鬼！快跑！",           py: "Yǒu guǐ! Kuài pǎo!" },
+    croc:     { zh: "鱷魚來了！往回走！",     py: "Èyú lái le! Wǎng huí zǒu!" },
+    cave:     { zh: "熊在睡覺，不要吵！",     py: "Xióng zài shuìjiào, bú yào chǎo!" },
+    princess: { zh: "公主說：你好！",         py: "Gōngzhǔ shuō: Nǐ hǎo!" },
+    bball:    { zh: "我們打籃球吧！",         py: "Wǒmen dǎ lánqiú ba!" },
+    slide:    { zh: "溜滑梯真好玩！",         py: "Liū huátī zhēn hǎo wán!" },
+    house:    { zh: "這是誰的家？",           py: "Zhè shì shéi de jiā?" },
+    castle:   { zh: "你們成功了！",           py: "Nǐmen chénggōng le!" }
+  };
+
+  const CHARACTERS = {
+    white:  { name: "白衣服的男生", src: "assets/white.png",  start: "white_start",  facing: "N" },
+    tarzan: { name: "泰山",         src: "assets/tarzan.png", start: "tarzan_start", facing: "N" },
+    pirate: { name: "海盜",         src: "assets/pirate.png", start: "pirate_start", facing: "N" }
+  };
+
+  const CMD_LABEL = {
+    forward: "往前走",
+    back:    "往回走",
+    left:    "左轉",
+    right:   "右轉",
+    stop:    "停下來"
+  };
+  const LEFT_OF  = { N: "W", W: "S", S: "E", E: "N" };
+  const RIGHT_OF = { N: "E", E: "S", S: "W", W: "N" };
+  const BACK_OF  = { N: "S", S: "N", E: "W", W: "E" };
+
+  function compass(dx, dy) {
+    const deg = Math.atan2(dy, dx) * 180 / Math.PI;
+    if (deg >= -45 && deg < 45) return "E";
+    if (deg >= 45 && deg < 135) return "S";
+    if (deg >= -135 && deg < -45) return "N";
+    return "W";
+  }
+
+  const ADJ = {};
+  for (const id of Object.keys(NODES)) ADJ[id] = [];
+  for (const e of EDGE_LIST) {
+    const [a, b, way] = [e[0], e[1], e[2] || []];
+    const ptsAB = [NODES[a], ...way.map(([x, y]) => ({ x, y })), NODES[b]];
+    const ptsBA = ptsAB.slice().reverse();
+    function add(from, to, pts) {
+      const x0 = pts[0].x, y0 = pts[0].y, x1 = pts[1].x, y1 = pts[1].y;
+      ADJ[from].push({ to, dir: compass(x1 - x0, y1 - y0), pts });
+    }
+    add(a, b, ptsAB);
+    add(b, a, ptsBA);
+  }
+
+  const state = {
+    character: null,
+    node: null,
+    facing: "N",
+    history: [],
+    moving: false,
+    won: false,
+    tokenPos: { x: 0, y: 0 }
+  };
+
+  const $token = document.getElementById("token");
+  const $tokenImg = document.getElementById("tokenImg");
+  const $history = document.getElementById("history");
+  const $hint = document.getElementById("hint");
+  const $toast = document.getElementById("toast");
+  const $pick = document.getElementById("pickOverlay");
+  const $event = document.getElementById("eventOverlay");
+  const $win = document.getElementById("winOverlay");
+  const $eventZh = document.getElementById("eventZh");
+  const $eventPy = document.getElementById("eventPy");
+  const $winRoute = document.getElementById("winRoute");
+
+  function setButtonsEnabled(on) {
+    document.querySelectorAll("button.cmd").forEach((b) => { b.disabled = !on; });
+  }
+
+  function placeToken(x, y) {
+    state.tokenPos = { x, y };
+    $token.style.left = (x / MAP_W * 100) + "%";
+    $token.style.top  = (y / MAP_H * 100) + "%";
+  }
+
+  function setFacing(f) {
+    state.facing = f;
+    $token.classList.remove("face-N", "face-S", "face-E", "face-W");
+    $token.classList.add("face-" + f);
+  }
+
+  function formatRoute(cmds) {
+    if (!cmds.length) return "";
+    if (cmds.length === 1) return cmds[0] + "。";
+    if (cmds.length === 2) return "先" + cmds[0] + "，再" + cmds[1] + "。";
+    if (cmds.length === 3) return "先" + cmds[0] + "，再" + cmds[1] + "，然後" + cmds[2] + "。";
+    const mid = cmds.slice(2, -1).map((c) => "然後" + c).join("，");
+    return "先" + cmds[0] + "，再" + cmds[1] + "，" + mid + "，最後" + cmds[cmds.length - 1] + "。";
+  }
+
+  function renderHistory() {
+    $history.textContent = formatRoute(state.history);
+  }
+
+  function showToast(text) {
+    $toast.textContent = text;
+    $toast.classList.add("show");
+    $token.classList.remove("shake");
+    void $token.offsetWidth;
+    $token.classList.add("shake");
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => $toast.classList.remove("show"), 1100);
+  }
+
+  function startCharacter(id) {
+    const ch = CHARACTERS[id];
+    state.character = id;
+    state.node = ch.start;
+    state.history = [];
+    state.moving = false;
+    state.won = false;
+    $tokenImg.src = ch.src;
+    $tokenImg.alt = ch.name;
+    $token.classList.add("show");
+    const n = NODES[ch.start];
+    placeToken(n.x, n.y);
+    setFacing(ch.facing);
+    renderHistory();
+    $hint.textContent = ch.name + "出發了。走到路口再選指令，目標是城堡。";
+    $pick.hidden = true;
+    $event.hidden = true;
+    $win.hidden = true;
+    setButtonsEnabled(true);
+  }
+
+  function resetSame() {
+    if (!state.character) return;
+    startCharacter(state.character);
+  }
+
+  function backToPick() {
+    state.character = null;
+    state.node = null;
+    state.history = [];
+    state.won = false;
+    state.moving = false;
+    $token.classList.remove("show");
+    $history.textContent = "";
+    $hint.textContent = "請先選一個人物。";
+    $win.hidden = true;
+    $event.hidden = true;
+    $pick.hidden = false;
+    setButtonsEnabled(false);
+  }
+
+  function edgeFor(dir) {
+    return ADJ[state.node].find((e) => e.dir === dir) || null;
+  }
+
+  function wantedDir(cmd) {
+    if (cmd === "forward") return state.facing;
+    if (cmd === "left")    return LEFT_OF[state.facing];
+    if (cmd === "right")   return RIGHT_OF[state.facing];
+    if (cmd === "back")    return BACK_OF[state.facing];
+    return null;
+  }
+
+  function showEvent(place, then) {
+    const ev = PLACES[place];
+    if (!ev) { then && then(); return; }
+    $eventZh.textContent = ev.zh;
+    $eventPy.textContent = ev.py;
+    $event.hidden = false;
+    const done = () => {
+      document.getElementById("eventOk").removeEventListener("click", done);
+      $event.hidden = true;
+      then && then();
+    };
+    document.getElementById("eventOk").addEventListener("click", done, { once: true });
+  }
+
+  function showWin() {
+    state.won = true;
+    setButtonsEnabled(false);
+    $winRoute.textContent = formatRoute(state.history);
+    $event.hidden = true;
+    $win.hidden = false;
+    $hint.textContent = "到城堡了！";
+  }
+
+  function arrive(nodeId) {
+    state.node = nodeId;
+    state.moving = false;
+    const place = NODES[nodeId].place;
+    if (place === "castle") {
+      showWin();
+      return;
+    }
+    if (place) {
+      setButtonsEnabled(false);
+      showEvent(place, () => { if (!state.won) setButtonsEnabled(true); });
+    } else {
+      setButtonsEnabled(true);
+    }
+  }
+
+  function animatePath(pts, done) {
+    const times = [0];
+    for (let i = 1; i < pts.length; i++) {
+      const dx = pts[i].x - pts[i - 1].x, dy = pts[i].y - pts[i - 1].y;
+      times.push(times[i - 1] + Math.hypot(dx, dy) / SPEED);
+    }
+    const total = Math.max(times[times.length - 1], 0.25);
+    const t0 = performance.now();
+    function faceToward(a, b) {
+      if (a.x !== b.x || a.y !== b.y) setFacing(compass(b.x - a.x, b.y - a.y));
+    }
+    function frame(now) {
+      const t = Math.min((now - t0) / 1000, total);
+      let i = 1;
+      while (i < times.length && times[i] < t) i++;
+      const t1 = times[i - 1], t2 = times[i] || t1;
+      const p1 = pts[i - 1], p2 = pts[i] || p1;
+      const u = t2 === t1 ? 1 : (t - t1) / (t2 - t1);
+      placeToken(p1.x + (p2.x - p1.x) * u, p1.y + (p2.y - p1.y) * u);
+      faceToward(p1, p2);
+      if (t < total) requestAnimationFrame(frame);
+      else {
+        const last = pts[pts.length - 1];
+        placeToken(last.x, last.y);
+        if (pts.length >= 2) faceToward(pts[pts.length - 2], last);
+        done();
+      }
+    }
+    requestAnimationFrame(frame);
+  }
+
+  function doMove(cmd) {
+    if (state.moving || state.won || !state.character) return Promise.resolve({ ok: false });
+    if (cmd === "stop") {
+      showToast("停下來了。");
+      return Promise.resolve({ ok: true, stop: true });
+    }
+    const dir = wantedDir(cmd);
+    const edge = edgeFor(dir);
+    if (!edge) {
+      showToast("走錯了！");
+      return Promise.resolve({ ok: false, wrong: true });
+    }
+    state.moving = true;
+    setButtonsEnabled(false);
+    setFacing(dir);
+    state.history.push(CMD_LABEL[cmd]);
+    renderHistory();
+    return new Promise((resolve) => {
+      animatePath(edge.pts, () => {
+        arrive(edge.to);
+        resolve({ ok: true, node: edge.to, place: NODES[edge.to].place || null });
+      });
+    });
+  }
+
+  document.querySelectorAll("button.cmd").forEach((btn) => {
+    btn.addEventListener("click", () => doMove(btn.dataset.cmd));
+  });
+  document.querySelectorAll("button.pick").forEach((btn) => {
+    btn.addEventListener("click", () => startCharacter(btn.dataset.char));
+  });
+  document.getElementById("playAgain").addEventListener("click", resetSame);
+  document.getElementById("pickAgain").addEventListener("click", backToPick);
+
+  setButtonsEnabled(false);
+
+  if (new URLSearchParams(location.search).has("debug")) {
+    const layer = document.getElementById("debugLayer");
+    for (const [id, n] of Object.entries(NODES)) {
+      const d = document.createElement("div");
+      d.className = "debug-dot";
+      d.style.left = (n.x / MAP_W * 100) + "%";
+      d.style.top  = (n.y / MAP_H * 100) + "%";
+      d.innerHTML = "<label>" + id + "</label>";
+      layer.appendChild(d);
+    }
+  }
+
+  // Test hook for headless playback
+  window.HH5MAZE = {
+    start: startCharacter,
+    cmd: doMove,
+    state: () => ({
+      character: state.character,
+      node: state.node,
+      facing: state.facing,
+      history: state.history.slice(),
+      won: state.won,
+      moving: state.moving
+    }),
+    formatRoute,
+    NODES,
+    ADJ
+  };
+})();
+</script>
+</body>
+</html>
