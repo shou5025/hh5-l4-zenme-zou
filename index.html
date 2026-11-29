@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>怎麼走？ ¿Cómo llego? — HH5 L4 文成華語</title>
-<!-- v2-es-restart -->
+<!-- v3-absolute-routes-20261129 -->
 <style>
   :root {
     --ink: #1a3a6b;
@@ -111,6 +111,7 @@
   #token.shake { animation: shake .35s; }
   #token img { width: 100%; height: auto; display: block; }
   #facing {
+    display: none; /* absolute compass: 前=up 後=down 左=left 右=right */
     position: absolute;
     width: 0; height: 0;
     border: 9px solid transparent;
@@ -428,7 +429,7 @@
   <div class="wrap">
     <div class="map-col">
       <div class="map-stage" id="stage">
-        <img class="map" id="mapImg" src="assets/map.jpg" width="1138" height="822" alt="怎麼走？地圖">
+        <img class="map" id="mapImg" src="assets/map-play.jpg?v=261129" width="1138" height="822" alt="怎麼走？地圖">
         <div id="token">
           <div id="facing"></div>
           <img id="tokenImg" alt="">
@@ -539,58 +540,75 @@
   const SPEED = 280; // px per second, in map pixels
 
   const NODES = {
-    pirate_start: { x: 298, y: 595 },
-    p_t:          { x: 298, y: 448 },
-    haunt_j:      { x: 200, y: 448 },
-    haunt:        { x: 188, y: 500, place: "haunt" },
-    croc:         { x: 200, y: 378, place: "croc" },
+    pirate_start: { x: 270, y: 758 },
+    p_low:        { x: 298, y: 530 },
+    p_mid:        { x: 298, y: 448 },
+    haunt_low:    { x: 198, y: 530 },
+    haunt_mid:    { x: 198, y: 448 },
+    croc:         { x: 198, y: 385, place: "croc" },
+    haunt:        { x: 198, y: 605, place: "haunt" },
+    play:         { x: 500, y: 530, place: "play" },
+    tarzan_start: { x: 608, y: 754 },
+    t_low:        { x: 628, y: 530 },
+    t_mid:        { x: 628, y: 448 },
     bball_j:      { x: 370, y: 448 },
-    bball:        { x: 500, y: 252, place: "bball" },
+    bball_corner: { x: 370, y: 272 },
+    bball:        { x: 540, y: 243, place: "bball" },
     princess:     { x: 450, y: 448, place: "princess" },
-    tarzan_start: { x: 630, y: 595 },
-    t_t:          { x: 632, y: 450 },
-    cave_j:       { x: 732, y: 450 },
-    cave:         { x: 732, y: 398, place: "cave" },
-    white_start:  { x: 808, y: 595 },
-    w_t:          { x: 808, y: 455 },
-    w_bend:       { x: 882, y: 438, place: "house" },
-    castle:       { x: 868, y: 222, place: "castle" },
-    top_mid:      { x: 720, y: 218 },
-    top_bball:    { x: 605, y: 218, place: "bball" }
+    cave_j:       { x: 740, y: 448 },
+    cave:         { x: 740, y: 398, place: "cave" },
+    cave_top_j:   { x: 732, y: 226 },
+    cave_top:     { x: 732, y: 310, place: "cave" },
+    white_start:  { x: 818, y: 750 },
+    w_low:        { x: 806, y: 588 },
+    house:        { x: 890, y: 588, place: "house" },
+    w_mid:        { x: 806, y: 448 },
+    w_east:       { x: 896, y: 448 },
+    castle_j:     { x: 896, y: 222, place: "castle" }
   };
 
   const EDGE_LIST = [
-    ["pirate_start", "p_t", [[298, 518]]],
-    ["p_t", "haunt_j"],
-    ["haunt_j", "haunt", [[200, 470], [195, 485]]],
-    ["haunt_j", "croc"],
-    ["p_t", "bball_j"],
-    ["bball_j", "bball", [[370, 258]]],
+    ["pirate_start", "p_low", [[298, 595]]],
+    ["p_low", "haunt_low"],
+    ["haunt_low", "haunt"],
+    ["haunt_low", "haunt_mid"],
+    ["haunt_mid", "croc"],
+    ["haunt_mid", "p_mid"],
+    ["p_low", "p_mid"],
+    ["p_low", "play"],
+    ["play", "t_low"],
+    ["tarzan_start", "t_low", [[628, 595]]],
+    ["t_low", "t_mid"],
+    ["p_mid", "bball_j"],
+    ["bball_j", "bball_corner"],
     ["bball_j", "princess"],
-    ["princess", "t_t"],
-    ["tarzan_start", "t_t", [[630, 528]]],
-    ["t_t", "cave_j"],
+    ["princess", "t_mid"],
+    ["t_mid", "cave_j"],
     ["cave_j", "cave"],
-    ["cave_j", "w_t"],
-    ["white_start", "w_t"],
-    ["w_t", "w_bend", [[830, 460], [860, 453]]],
-    ["w_bend", "castle", [[897, 405], [900, 365], [899, 325], [899, 290], [890, 260], [875, 240]]],
-    ["castle", "top_mid", [[840, 228], [800, 218]]],
-    ["top_mid", "top_bball"]
+    ["cave_j", "w_mid"],
+    ["white_start", "w_low"],
+    ["w_low", "w_mid"],
+    ["w_low", "house"],
+    ["w_mid", "w_east"],
+    ["w_east", "castle_j"],
+    ["bball_corner", "bball", [[400, 269], [450, 259], [500, 250]]],
+    ["bball", "cave_top_j", [[600, 238], [650, 232], [700, 228]]],
+    ["cave_top_j", "cave_top"],
+    ["cave_top_j", "castle_j", [[800, 218], [850, 218]]]
   ];
 
   const PLACES = {
-    haunt:    { zh: "有鬼！快跑！",           py: "Yǒu guǐ! Kuài pǎo!",           es: "¡Un fantasma! ¡Corre!" },
-    croc:     { zh: "鱷魚來了！往回走！",     py: "Èyú lái le! Wǎng huí zǒu!",    es: "¡Viene el cocodrilo! ¡Regresa!" },
-    cave:     { zh: "熊在睡覺，不要吵！",     py: "Xióng zài shuìjiào, bú yào chǎo!", es: "El oso está durmiendo, ¡no hagas ruido!" },
-    princess: { zh: "公主說：你好！",         py: "Gōngzhǔ shuō: Nǐ hǎo!",        es: "La princesa dice: ¡Hola!" },
-    bball:    { zh: "我們打籃球吧！",         py: "Wǒmen dǎ lánqiú ba!",          es: "¡Juguemos básquetbol!" },
-    slide:    { zh: "溜滑梯真好玩！",         py: "Liū huátī zhēn hǎo wán!",      es: "¡El resbaladero es muy divertido!" },
-    house:    { zh: "這是誰的家？",           py: "Zhè shì shéi de jiā?",         es: "¿De quién es esta casa?" },
-    castle:   { zh: "你們成功了！",           py: "Nǐmen chénggōng le!",          es: "¡Lo lograron!" }
+    haunt:    { zh: "走錯了是鬼屋",     py: "Zǒu cuò le, shì guǐwū",   es: "Te equivocaste, es una casa embrujada." },
+    croc:     { zh: "走錯了，有鱷魚",   py: "Zǒu cuò le, yǒu èyú",     es: "Te equivocaste, hay cocodrilos." },
+    cave:     { zh: "走錯了，有熊",     py: "Zǒu cuò le, yǒu xióng",   es: "Te equivocaste, hay un oso." },
+    princess: { zh: "是公主",           py: "Shì gōngzhǔ",             es: "Es la princesa." },
+    bball:    { zh: "停下來打球",       py: "Tíng xiàlái dǎqiú",       es: "Detente a jugar básquetbol." },
+    play:     { zh: "停下來玩",         py: "Tíng xiàlái wán",         es: "Detente a jugar." },
+    house:    { zh: "停下來休息",       py: "Tíng xiàlái xiūxi",       es: "Detente a descansar." },
+    castle:   { zh: "你們成功了！",     py: "Nǐmen chénggōng le!",     es: "¡Lo lograron!" }
   };
 
-  const CHARACTERS = {
+    const CHARACTERS = {
     white:  { name: "白衣服的男生", es: "El de blanco", src: "assets/white.png",  start: "white_start",  facing: "N" },
     tarzan: { name: "泰山",         es: "Tarzán",       src: "assets/tarzan.png", start: "tarzan_start", facing: "N" },
     pirate: { name: "海盜",         es: "El pirata",    src: "assets/pirate.png", start: "pirate_start", facing: "N" }
@@ -776,10 +794,11 @@
   }
 
   function wantedDir(cmd) {
-    if (cmd === "forward") return state.facing;
-    if (cmd === "left")    return LEFT_OF[state.facing];
-    if (cmd === "right")   return RIGHT_OF[state.facing];
-    if (cmd === "back")    return BACK_OF[state.facing];
+    // Absolute map compass (slide 第40頁): 前=up, 後=down, 左=left, 右=right
+    if (cmd === "forward") return "N";
+    if (cmd === "left")    return "W";
+    if (cmd === "right")   return "E";
+    if (cmd === "back")    return "S";
     return null;
   }
 
