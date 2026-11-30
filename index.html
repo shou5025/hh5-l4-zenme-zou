@@ -99,7 +99,7 @@
   #token {
     position: absolute;
     left: 0; top: 0;
-    width: 9.5%;
+    width: 10.2%;
     transform: translate(-50%, -88%);
     pointer-events: none;
     z-index: 3;
@@ -409,7 +409,7 @@
     button.cmd .zh { font-size: 1.12rem; }
     button.replay { min-height: 48px; }
     .pick .es { font-size: .7rem; }
-    #token { width: 14%; }
+    #token { width: 15%; }
     h1 { font-size: 1.5rem; }
     footer { justify-content: center; }
     .overlay { align-items: flex-start; overflow-y: auto; }
@@ -429,7 +429,7 @@
   <div class="wrap">
     <div class="map-col">
       <div class="map-stage" id="stage">
-        <img class="map" id="mapImg" src="assets/map-play.jpg?v=261129" width="1138" height="822" alt="怎麼走？地圖">
+        <img class="map" id="mapImg" src="assets/map-bg-261129.png?v=261129b" width="1152" height="924" alt="怎麼走？地圖">
         <div id="token">
           <div id="facing"></div>
           <img id="tokenImg" alt="">
@@ -536,39 +536,39 @@
 
 <script>
 (function () {
-  const MAP_W = 1138, MAP_H = 822;
-  const SPEED = 280; // px per second, in map pixels
+  const MAP_W = 1152, MAP_H = 924; // new_bg 261129 (old 1138x822 coords mapped: x*1.0868-29.6, y*1.0868+35.3)
+  const SPEED = 304; // px per second, in map pixels
 
   const NODES = {
-    pirate_start: { x: 270, y: 758 },
-    p_low:        { x: 298, y: 530 },
-    p_mid:        { x: 298, y: 448 },
-    haunt_low:    { x: 198, y: 530 },
-    haunt_mid:    { x: 198, y: 448 },
-    croc:         { x: 198, y: 385, place: "croc" },
-    haunt:        { x: 198, y: 605, place: "haunt" },
-    play:         { x: 500, y: 530, place: "play" },
-    tarzan_start: { x: 608, y: 754 },
-    t_low:        { x: 628, y: 530 },
-    t_mid:        { x: 628, y: 448 },
-    bball_j:      { x: 370, y: 448 },
-    bball_corner: { x: 370, y: 272 },
-    bball:        { x: 540, y: 243, place: "bball" },
-    princess:     { x: 450, y: 448, place: "princess" },
-    cave_j:       { x: 740, y: 448 },
-    cave:         { x: 740, y: 398, place: "cave" },
-    cave_top_j:   { x: 732, y: 226 },
-    cave_top:     { x: 732, y: 310, place: "cave" },
-    white_start:  { x: 818, y: 750 },
-    w_low:        { x: 806, y: 588 },
-    house:        { x: 890, y: 588, place: "house" },
-    w_mid:        { x: 806, y: 448 },
-    w_east:       { x: 896, y: 448 },
-    castle_j:     { x: 896, y: 222, place: "castle" }
+    pirate_start: { x: 264, y: 859 },
+    p_low:        { x: 294, y: 611 },
+    p_mid:        { x: 294, y: 522 },
+    haunt_low:    { x: 186, y: 611 },
+    haunt_mid:    { x: 186, y: 522 },
+    croc:         { x: 186, y: 454, place: "croc" },
+    haunt:        { x: 186, y: 693, place: "haunt" },
+    play:         { x: 514, y: 611, place: "play" },
+    tarzan_start: { x: 631, y: 855 },
+    t_low:        { x: 653, y: 611 },
+    t_mid:        { x: 653, y: 522 },
+    bball_j:      { x: 373, y: 522 },
+    bball_corner: { x: 373, y: 331 },
+    bball:        { x: 557, y: 299, place: "bball" },
+    princess:     { x: 459, y: 522, place: "princess" },
+    cave_j:       { x: 775, y: 522 },
+    cave:         { x: 775, y: 468, place: "cave" },
+    cave_top_j:   { x: 766, y: 281 },
+    cave_top:     { x: 766, y: 372, place: "cave" },
+    white_start:  { x: 859, y: 850 },
+    w_low:        { x: 846, y: 674 },
+    house:        { x: 938, y: 674, place: "house" },
+    w_mid:        { x: 846, y: 522 },
+    w_east:       { x: 944, y: 522 },
+    castle_j:     { x: 944, y: 277, place: "castle" }
   };
 
   const EDGE_LIST = [
-    ["pirate_start", "p_low", [[298, 595]]],
+    ["pirate_start", "p_low", [[294, 682]]],
     ["p_low", "haunt_low"],
     ["haunt_low", "haunt"],
     ["haunt_low", "haunt_mid"],
@@ -577,7 +577,7 @@
     ["p_low", "p_mid"],
     ["p_low", "play"],
     ["play", "t_low"],
-    ["tarzan_start", "t_low", [[628, 595]]],
+    ["tarzan_start", "t_low", [[653, 682]]],
     ["t_low", "t_mid"],
     ["p_mid", "bball_j"],
     ["bball_j", "bball_corner"],
@@ -591,10 +591,10 @@
     ["w_low", "house"],
     ["w_mid", "w_east"],
     ["w_east", "castle_j"],
-    ["bball_corner", "bball", [[400, 269], [450, 259], [500, 250]]],
-    ["bball", "cave_top_j", [[600, 238], [650, 232], [700, 228]]],
+    ["bball_corner", "bball", [[405, 328], [459, 317], [514, 307]]],
+    ["bball", "cave_top_j", [[623, 294], [677, 287], [731, 283]]],
     ["cave_top_j", "cave_top"],
-    ["cave_top_j", "castle_j", [[800, 218], [850, 218]]]
+    ["cave_top_j", "castle_j", [[840, 272], [894, 272]]]
   ];
 
   const PLACES = {
